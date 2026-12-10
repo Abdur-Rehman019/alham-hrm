@@ -8,7 +8,6 @@ from django.db.models import Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from attendance.models import FREE_LEAVES_PER_MONTH
 from core import analytics, audit
 from core.middleware import is_admin_user
 from .forms import CreateLoginForm
@@ -48,8 +47,7 @@ def employee_detail(request, pk):
         'month_enrollments': month_enrollments,
         'month_incentive': month_enrollments.aggregate(t=Sum('incentive_amount'))['t'] or 0,
         'attendance_log': analytics.attendance_log(employee, year, month),
-        'leaves_used': leaves.count(), 'leaves_deducted': leaves.filter(is_deducted=True).count(),
-        'free_leaves': FREE_LEAVES_PER_MONTH,
+        'leaves_used': leaves.count(),
         'leave_requests': employee.leave_requests.all()[:10],
         'payrolls': payrolls,
         'has_enrollments': any(trends['enrollments']), 'has_attendance': any(trends['present']) or any(trends['leave']) or any(trends['absent']),

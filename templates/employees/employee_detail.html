@@ -41,7 +41,7 @@
       <div class="col-sm-6 col-xl-4"><div class="card stat-card"><div class="label">Attendance rate</div><div class="value">{% if summary.rate is None %}n/a{% else %}{{ summary.rate }}%{% endif %}</div><div class="small text-muted">{{ period_label }}</div></div></div>
       <div class="col-sm-6 col-xl-4"><div class="card stat-card"><div class="label">Present / working days</div><div class="value">{{ summary.present }} / {{ summary.working_days }}</div></div></div>
       <div class="col-sm-6 col-xl-4"><div class="card stat-card"><div class="label">Absent</div><div class="value {% if summary.absent %}text-danger{% endif %}">{{ summary.absent }}</div></div></div>
-      <div class="col-sm-6 col-xl-4"><div class="card stat-card"><div class="label">Leaves used</div><div class="value">{{ leaves_used }} / {{ free_leaves }} free</div>{% if leaves_deducted %}<div class="small text-danger">{{ leaves_deducted }} deducted</div>{% endif %}</div></div>
+      <div class="col-sm-6 col-xl-4"><div class="card stat-card"><div class="label">Leaves used</div><div class="value">{{ leaves_used }}</div></div></div>
       <div class="col-sm-6 col-xl-4"><div class="card stat-card"><div class="label">Enrollments</div><div class="value">{{ month_enrollments|length }}</div></div></div>
       <div class="col-sm-6 col-xl-4"><div class="card stat-card"><div class="label">Incentives</div><div class="value">PKR {{ month_incentive|floatformat:0 }}</div></div></div>
     </div>

@@ -4,14 +4,14 @@
 <div class="card mb-3">
   <div class="p-3 pb-0"><h6 class="fw-semibold mb-0">Awaiting your decision</h6></div>
   <div class="table-responsive"><table class="table mb-0 align-middle">
-    <thead><tr><th class="ps-3">Employee</th><th>Leave date</th><th>Reason</th><th>This month</th><th class="pe-3" style="min-width:330px;">Decision</th></tr></thead>
+    <thead><tr><th class="ps-3">Employee</th><th>Leave date</th><th>Reason</th><th>Leaves this month</th><th class="pe-3" style="min-width:330px;">Decision</th></tr></thead>
     <tbody>
     {% for r in pending %}
       <tr>
         <td class="ps-3"><a href="{% url 'employee_detail' r.employee.pk %}" class="fw-semibold text-decoration-none">{{ r.employee.name }}</a><div class="small text-muted">requested {{ r.requested_at|date:"d M, g:i A" }}</div></td>
         <td>{{ r.date|date:"D, d M Y" }}</td>
         <td class="small">{{ r.reason }}</td>
-        <td class="small">{{ r.leaves_used }} of {{ free_leaves }} free used{% if r.will_deduct %}<br><span class="text-danger fw-semibold">Salary deduction applies</span>{% else %}<br><span class="text-success">Within free leaves</span>{% endif %}</td>
+        <td class="small">{{ r.leaves_used }}</td>
         <td class="pe-3">
           <div class="d-flex gap-2">
             <form method="post" action="{% url 'leave_request_approve' r.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary">Approve</button></form>

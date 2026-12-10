@@ -59,10 +59,7 @@ def leave_add(request):
                         employee=leave.employee, date=leave.date,
                         defaults={'status': 'leave', 'check_in_time': None, 'is_late': False, 'imported': False},
                     )
-                if leave.is_deducted:
-                    messages.warning(request, f"Leave recorded. This is beyond the {FREE_LEAVES_PER_MONTH} free leaves for {leave.employee.name} this month, so it will be deducted from salary.")
-                else:
-                    messages.success(request, 'Leave recorded successfully.')
+                messages.success(request, 'Leave recorded successfully.')
                 return redirect('leave_list')
             except ValidationError as e:
                 for field, errs in e.message_dict.items():
@@ -118,10 +115,9 @@ def leave_requests_list(request):
     for r in pending:
         used = Leave.objects.filter(employee=r.employee, date__year=r.date.year, date__month=r.date.month).count()
         r.leaves_used = used
-        r.will_deduct = used >= FREE_LEAVES_PER_MONTH
     recent = LeaveRequest.objects.select_related('employee').exclude(status='pending')[:15]
     return render(request, 'attendance/leave_requests.html', {
-        'pending': pending, 'recent': recent, 'free_leaves': FREE_LEAVES_PER_MONTH,
+        'pending': pending, 'recent': recent,
     })
 
 
