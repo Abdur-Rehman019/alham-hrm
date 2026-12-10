@@ -230,6 +230,30 @@ class LeaveFlowTests(Base):
         self.assertFalse(leaves[1].is_deducted)
         self.assertFalse(leaves[2].is_deducted)
 
+    def test_admin_leave_pages_show_count_without_allowance_wording(self):
+        day = datetime.date(2026, 3, 2)
+        Leave.objects.create(employee=self.ana, date=day)
+        LeaveRequest.objects.create(employee=self.ana, date=day + datetime.timedelta(days=1), reason='Family event')
+        for path in ['/attendance/add/', '/attendance/leave-requests/', f'/employees/{self.ana.pk}/?year=2026&month=3']:
+            r = self.client_admin.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            self.assertNotRegex(r.content.decode().lower(), r'\bfree\b', path)
+
+    def test_payroll_skips_first_two_leaves_each_month(self):
+        from payroll.calculations import compute_payroll
+        base = datetime.date(2026, 3, 2)
+        per_day = self.ana.monthly_salary / 31
+        # With no records at all, every working day counts as an absence.
+        all_absent = compute_payroll(self.ana, 2026, 3).leave_deduction
+        Leave.objects.create(employee=self.ana, date=base)
+        Leave.objects.create(employee=self.ana, date=base + datetime.timedelta(days=1))
+        two_leaves = compute_payroll(self.ana, 2026, 3).leave_deduction
+        # The first two leaves are paid, so they remove two days from the deduction.
+        self.assertAlmostEqual(float(all_absent - two_leaves), float(per_day * 2), delta=1)
+        Leave.objects.create(employee=self.ana, date=base + datetime.timedelta(days=2))
+        # The third leave is unpaid, so the deduction stays the same as an absence.
+        self.assertAlmostEqual(float(compute_payroll(self.ana, 2026, 3).leave_deduction), float(two_leaves), delta=1)
+
     def test_checking_in_cancels_pending_request_for_today(self):
         today = timezone.localdate()
         if today.weekday() == 6:
